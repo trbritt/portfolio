@@ -357,14 +357,19 @@ ${emit('p3', '    ')}
   }
 }
 
-/* Headroom: the three stops, in multiples of the page's white, and both voices moved up onto them. */
-@media (dynamic-range: high) {
-  :root:not([data-light="off"]) {
+/* HDR: the three steps, in multiples of page white, and green and purple raised onto them.
+   Only where the browser renders CSS colours above 1. Safari and Firefox match
+   (dynamic-range: high) on an HDR display but clamp such colours, and older
+   Safari rejects display-p3-linear, which would leave these properties invalid. */
+@supports (dynamic-range-limit: no-limit) and (color: color(display-p3-linear 1 1 1)) {
+  @media (dynamic-range: high) {
+    :root:not([data-light="off"]) {
+${lit('      ')}
+    }
+  }
+  :root[data-light="on"] {
 ${lit('    ')}
   }
-}
-:root[data-light="on"] {
-${lit('  ')}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,7 +16,7 @@
  */
 
 const SHADER = `
-struct U { size: vec2f, exposure: f32, pad: f32 };
+struct U { size: vec2f, exposure: f32, srgb: f32 };
 @group(0) @binding(0) var<uniform> u: U;
 struct V { @builtin(position) pos: vec4f, @location(0) col: vec4f, @location(1) aa: vec2f };
 
@@ -34,10 +34,15 @@ fn encode(v: vec3f) -> vec3f {
   return sign(v) * select(1.055 * pow(a, vec3f(1.0 / 2.4)) - 0.055, a * 12.92, a <= vec3f(0.0031308));
 }
 
+// Linear Display P3 to linear sRGB, for a canvas that is not in Display P3.
+const TO_SRGB = mat3x3f(1.2249401, -0.0420569, -0.0196376, -0.2249402, 1.0420571, -0.0786361, 0.0, 0.0, 1.0982735);
+
 @fragment fn fs(i: V) -> @location(0) vec4f {
   // aa.x is the distance from the line's centre, aa.y its half width.
   let cover = clamp(i.aa.y + 0.5 - abs(i.aa.x), 0.0, 1.0) * i.col.a;
-  return vec4f(encode(i.col.rgb * u.exposure) * cover, cover);
+  let p3 = i.col.rgb * u.exposure;
+  let rgb = select(p3, TO_SRGB * p3, u.srgb > 0.5);
+  return vec4f(encode(rgb) * cover, cover);
 }`;
 
 const FLOATS = 8;
@@ -98,7 +103,9 @@ export function createLight(kit, options = {}) {
   const surfaces = new Set();
   const listeners = new Set();
 
-  const hasHeadroom = () => (forced === '1' ? true : forced === '0' ? false : media.headroom.matches);
+  // HDR needs a browser that renders CSS colours above 1. Safari and Firefox report an HDR display but clamp them.
+  const canEmit = CSS.supports('dynamic-range-limit', 'no-limit') && CSS.supports('color', 'color(display-p3-linear 1 1 1)');
+  const hasHeadroom = () => canEmit && (forced === '1' ? true : forced === '0' ? false : media.headroom.matches);
   const onPaper = () => root.dataset.theme === 'paper';
   /** Which tables to draw with: hdr, p3, srgb or paper. */
   function mode() {
@@ -139,6 +146,14 @@ export function createLight(kit, options = {}) {
           gpuReady = null;
           for (const s of surfaces) s.attach();
         });
+        // The HDR canvas format is rgba16float. Firefox does not support it for canvases yet and throws,
+        // so fall back to the preferred 8-bit format, which is SDR only.
+        let format = 'rgba16float';
+        try {
+          document.createElement('canvas').getContext('webgpu').configure({ device, format });
+        } catch {
+          format = navigator.gpu.getPreferredCanvasFormat();
+        }
         const shader = device.createShaderModule({ code: SHADER });
         const pipeline = device.createRenderPipeline({
           layout: 'auto',
@@ -161,7 +176,7 @@ export function createLight(kit, options = {}) {
             entryPoint: 'fs',
             targets: [
               {
-                format: 'rgba16float',
+                format,
                 blend: {
                   color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
                   alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
@@ -171,7 +186,7 @@ export function createLight(kit, options = {}) {
           },
           primitive: { topology: 'triangle-list' },
         });
-        return { device, pipeline };
+        return { device, pipeline, format };
       } catch {
         return null;
       }
@@ -195,6 +210,8 @@ export function createLight(kit, options = {}) {
     let ctx = null;
     let device = null;
     let pipeline = null;
+    let format = '';
+    let toSrgb = 0;
     let vertexBuffer = null;
     let uniform = null;
     let bind = null;
@@ -252,12 +269,16 @@ export function createLight(kit, options = {}) {
     };
 
     function configure() {
-      const want = self.mode === 'hdr' ? 'extended' : 'standard';
+      const want = self.mode === 'hdr' && format === 'rgba16float' ? 'extended' : 'standard';
       if (configured === want) return;
-      ctx.configure({ device, format: 'rgba16float', colorSpace: 'display-p3', toneMapping: { mode: want }, alphaMode: 'premultiplied' });
+      const tone = format === 'rgba16float' ? { toneMapping: { mode: want } } : {};
+      ctx.configure({ device, format, colorSpace: 'display-p3', alphaMode: 'premultiplied', ...tone });
       configured = want;
+      const set = ctx.getConfiguration?.();
+      // Firefox ignores colorSpace on a WebGPU canvas and treats it as sRGB, so the shader converts.
+      toSrgb = format !== 'rgba16float' && set?.colorSpace !== 'display-p3' ? 1 : 0;
       // Record the tone mapping the canvas reports. Checks of the HDR path read this.
-      host.dataset.tone = ctx.getConfiguration?.().toneMapping?.mode ?? want;
+      host.dataset.tone = set?.toneMapping?.mode ?? want;
     }
 
     function flush() {
@@ -269,7 +290,7 @@ export function createLight(kit, options = {}) {
           vertexBuffer = device.createBuffer({ size: Math.max(n * 4, 1024) * 2, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
         }
         device.queue.writeBuffer(vertexBuffer, 0, data, 0, n);
-        device.queue.writeBuffer(uniform, 0, new Float32Array([self.canvas.width, self.canvas.height, exposure, 0]));
+        device.queue.writeBuffer(uniform, 0, new Float32Array([self.canvas.width, self.canvas.height, exposure, toSrgb]));
         const encoder = device.createCommandEncoder();
         const pass = encoder.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), clearValue: { r: 0, g: 0, b: 0, a: 0 }, loadOp: 'clear', storeOp: 'store' }] });
         pass.setPipeline(pipeline);
@@ -312,7 +333,11 @@ export function createLight(kit, options = {}) {
       n = 0;
       lines = [];
       // With exposure lowered, every display draws the full HDR range, that many stops darker.
-      self.tables = state.exposure > 0 && self.mode !== 'paper' ? 'hdr' : self.mode;
+      if (self.backend === 'gpu') configure();
+      // Only an extended-range canvas can show the HDR ramp. Any other canvas would clip it, so it draws the SDR ramp.
+      const flat = self.mode === 'hdr' && configured !== 'extended';
+      const sdr = media.p3.matches ? 'p3' : 'srgb';
+      self.tables = state.exposure > 0 && self.mode !== 'paper' ? 'hdr' : flat ? sdr : self.mode;
       scene(self);
       flush();
     };
@@ -343,7 +368,7 @@ export function createLight(kit, options = {}) {
         if (g && self.backend !== '2d') {
           try {
             ctx ??= self.canvas.getContext('webgpu');
-            ({ device, pipeline } = g);
+            ({ device, pipeline, format } = g);
             uniform = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
             bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniform } }] });
             vertexBuffer = null;

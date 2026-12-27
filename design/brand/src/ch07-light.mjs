@@ -300,7 +300,8 @@ export default (k) => {
         [
           ['sRGB, no headroom', 'Deep at rest, full colour when lit, pale at the heart', 'Lit ink is a lighter ink', 'The default'],
           ['Display P3', 'The same ramp with more chroma', 'The same, with more chroma', '<code>(color-gamut: p3)</code>'],
-          ['Headroom', 'Extended range, up to 8&times; white', 'Both voices above white at rest, through the key', '<code>(dynamic-range: high)</code>'],
+          ['Headroom', 'Extended range, up to 8&times; white', 'Both voices above white at rest, through the key', '<code>(dynamic-range: high)</code>, in a browser that renders CSS colours above white. Today that is Chromium'],
+          ['Safari, Firefox', 'The SDR ramp. Firefox draws it through WebGPU in 8 bits', 'A lighter ink, as without headroom', '<code>@supports (dynamic-range-limit: no-limit)</code> fails'],
           ['The light theme', 'A line under the pointer takes ink. Nothing brightens', 'Ink only', '<code>data-theme="paper"</code>'],
           ['No WebGPU', 'A 2D canvas in Display P3', 'Unchanged', 'Feature test'],
           ['Reduced motion', 'One still frame, the light at rest. No waves', 'Unchanged. Durations fall to 0', '<code>prefers-reduced-motion</code>'],
