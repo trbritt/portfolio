@@ -1,0 +1,2018 @@
+/* ════════════════════════════════════════════════════════════════════════
+   THE KIT: what ships to tbritt.xyz and blogs.tbritt.xyz.
+
+   Component styles for both sites: text, rules, marks and surfaces. Every
+   colour, size, weight and vertical distance is a custom property from
+   tokens.mjs. Horizontal distances are whole characters, written in ch.
+
+     1  Root            7  Labelled data     13  Code
+     2  Type roles      8  The bar           14  Math
+     3  Surfaces        9  Section heads     15  Reading
+     4  Light          10  Ledgers           16  Frame
+     5  Links, buttons 11  Plates            17  Opening
+     6  Fields         12  Dialogs           18  Print
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1  Root ────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font);
+  /* On large displays the root font size grows, so the page scales up instead of gaining margins. */
+  font-size: clamp(100%, 0.5rem + 0.55vw, 125%);
+  font-weight: var(--weight-body);
+  line-height: var(--leading-body);
+  /* Obel Mono has no ligatures, so they are disabled to stop the browser synthesising any.
+     cv01 selects the dotted zero for prose and interface. Code keeps the slashed zero. */
+  font-variant-ligatures: none;
+  font-feature-settings: "cv01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--ground);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar) + var(--space-5));
+  scrollbar-color: var(--rule-strong) var(--ground);
+
+  /* The current surface colour and the tones one and two steps lighter. Each surface class below redefines them. */
+  --surface: var(--ground);
+  --lift: var(--sheet);
+  --lift-2: var(--tone-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-size: var(--text-base);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre,
+table {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+sub,
+sup {
+  font-size: var(--text-xs);
+  line-height: 0;
+}
+
+b,
+strong {
+  font-weight: var(--weight-strong);
+  color: var(--ink-strong);
+}
+
+::selection {
+  background: var(--green-wash);
+  color: var(--ink-strong);
+}
+
+/* One focus ring for every control: green, at the hover brightness. */
+:focus-visible,
+.is-focus {
+  outline: var(--mark-w) solid var(--live-lit);
+  outline-offset: 3px;
+}
+
+code,
+pre,
+kbd {
+  font-family: inherit;
+  font-feature-settings: normal;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 2  Type roles ──────────────────────────────────────────────────────── */
+
+/* Label: uppercase and tracked. The `case` feature raises punctuation to cap height. */
+.label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  font-feature-settings: "case", "cv01";
+  color: var(--ink-faint);
+}
+
+/* Display: the largest size. One per page. */
+.display {
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-flat);
+  letter-spacing: var(--track-display);
+  color: var(--display-ink);
+}
+
+/* The second-largest size, in a light weight. */
+.display-2 {
+  font-size: var(--text-display-2);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-display);
+  color: var(--ink-strong);
+}
+
+.headline {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-title);
+  color: var(--display-ink);
+  text-wrap: balance;
+}
+
+.heading {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: var(--text-lg);
+  line-height: var(--leading-loose);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.small {
+  font-size: var(--text-sm);
+  line-height: var(--leading-loose);
+}
+
+.strong {
+  font-weight: var(--weight-strong);
+  color: var(--ink-strong);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.faint {
+  color: var(--ink-faint);
+}
+
+/* Index: a number that orders or references something. Purple. */
+.index {
+  color: var(--fixed);
+  font-feature-settings: "cv01";
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+/* An index before a label is followed by 1.5ch of space. */
+.label > .index:first-child {
+  margin-right: 1.5ch;
+}
+
+/* ── 3  Surfaces ────────────────────────────────────────────────────────── */
+
+/* An element with .paper uses the light theme, starting from the light page background. */
+.paper {
+  --surface: var(--ground);
+  --lift: var(--sheet);
+  --lift-2: var(--tone-3);
+  color: var(--ink);
+}
+
+/* Theme-dependent text, such as the label on the theme switch. Both versions
+   are in the markup and CSS hides one, so the label is correct on the first
+   frame. */
+:root:not([data-theme='paper']) .when-paper,
+:root[data-theme='paper'] .when-dark {
+  display: none;
+}
+
+/* The theme switch: a half-filled disc, then the name of the theme it switches to. */
+.theme-switch::before {
+  content: '\25D0' / '';
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+/* Lighter surfaces are closer to the reader. Ground is the page background. A
+   sheet is layered over other content and has a strong border. A well is inset
+   and holds embedded content: figures, code, form input. */
+.sheet {
+  --surface: var(--sheet);
+  --lift: var(--tone-3);
+  --lift-2: var(--tone-4);
+  background-color: var(--surface);
+  border: var(--rule-w) solid var(--rule-strong);
+}
+
+.well {
+  --surface: var(--well);
+  --lift: var(--ground);
+  --lift-2: var(--sheet);
+  background-color: var(--surface);
+  border: var(--rule-w) solid var(--rule);
+}
+
+/* ── 4  Light ───────────────────────────────────────────────────────────── */
+
+/* Green and purple are HDR colours. On a display with headroom they are
+   brighter than page white at rest, and each has brighter steps:
+   --live, --live-lit, --live-hot for green; --fixed, --fixed-lit for purple.
+   A page's display line is HDR white. Without headroom the same properties are
+   lighter SDR colours. The light theme has no HDR.
+
+   Chrome renders a compositor layer in extended range only if the layer
+   contains an HDR-tagged image, here called the key. So every lit element sets
+   the key as a background, and so does anything that is or can become its own
+   layer. A scroller's contents are a separate layer from the scroller, so the
+   key goes on the scrolled content. */
+html,
+.keyed,
+.bar,
+.dialog,
+.dialog > *,
+.menu,
+.menu > *,
+.code code,
+.display,
+.headline,
+.lit,
+.link,
+.btn,
+.index,
+.mark,
+.cell-mark,
+.ref,
+.reading a,
+.contents a {
+  background-image: var(--key-on, none);
+}
+
+/* The highlighted phrase in a line. */
+.lit {
+  font-style: normal;
+  color: var(--live);
+}
+
+.is-here,
+[aria-current] > .index {
+  color: var(--fixed-lit);
+}
+
+/* ── 5  Links and buttons ───────────────────────────────────────────────── */
+
+/* Links are green text with a darker green underline. On hover the underline
+   takes the text colour and both brighten. */
+.link,
+.reading a:where(:not([class])) {
+  color: var(--live);
+  text-decoration: underline;
+  text-decoration-color: var(--green-deep);
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: 0.28em;
+  transition:
+    color var(--dur-move) var(--ease-out),
+    text-decoration-color var(--dur-move) var(--ease-out);
+}
+
+.link:hover,
+.link.is-hover,
+.reading a:where(:not([class])):hover {
+  color: var(--live-lit);
+  text-decoration-color: currentColor;
+}
+
+.link:active,
+.link.is-active,
+.reading a:where(:not([class])):active {
+  color: var(--live-hot);
+  transition-duration: var(--dur-press);
+}
+
+/* A standalone link gets a full touch target: padding brings its line up to the
+   target height, and 1.5ch on each side makes a short word such as RSS wide
+   enough. Negative margins cancel the side padding, so the text does not move.
+   Two such links side by side are 3ch apart, so their targets touch without
+   overlapping. */
+.link-block {
+  display: inline-block;
+  margin-inline: -1.5ch;
+  padding: calc((var(--target) - 1lh) / 2) 1.5ch;
+}
+
+/* Inside labelled data the target has the same height, but the line stays in
+   place: the padding extends above and below without adding height. The grid
+   clips at its edge, so the target gets a minimum width instead of side
+   padding. */
+.datum .link-block {
+  min-width: var(--target);
+  margin: calc((1lh - var(--target)) / 2) 0;
+  padding-inline: 0;
+}
+
+/* Outlined, never filled. The border brightens on hover. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1ch;
+  min-height: var(--target);
+  padding-inline: 2.5ch;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-strong);
+  border: var(--rule-w) solid var(--rule-strong);
+  transition:
+    color var(--dur-move) var(--ease-out),
+    border-color var(--dur-move) var(--ease-out),
+    background-color var(--dur-move) var(--ease-out);
+}
+
+.btn:hover,
+.btn.is-hover {
+  color: var(--live-lit);
+  border-color: var(--live-lit);
+}
+
+.btn:active,
+.btn.is-active {
+  color: var(--live-hot);
+  border-color: var(--live-hot);
+  background-color: var(--lift);
+  transition-duration: var(--dur-press);
+}
+
+/* The primary action. One per view. It has the green edge mark. */
+.btn-primary {
+  color: var(--live);
+  border-color: var(--live);
+  box-shadow: inset var(--mark-w) 0 0 var(--live);
+}
+
+.btn-primary:hover,
+.btn-primary.is-hover {
+  background-color: var(--green-wash);
+  box-shadow: inset var(--mark-w) 0 0 var(--live-lit);
+}
+
+.btn-primary:active,
+.btn-primary.is-active {
+  background-color: var(--green-wash);
+  box-shadow: inset var(--mark-w) 0 0 var(--live-hot);
+}
+
+.btn:disabled,
+.btn.is-disabled {
+  color: var(--ink-faint);
+  border-color: var(--rule);
+  background: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Quiet button: no border. Used for Close, Copy and Menu. */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1ch;
+  min-height: var(--target);
+  padding-inline: 1.5ch;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  transition:
+    color var(--dur-move) var(--ease-out),
+    background-color var(--dur-move) var(--ease-out);
+}
+
+.btn-quiet:hover,
+.btn-quiet.is-hover {
+  color: var(--ink-strong);
+  background-color: var(--lift);
+}
+
+.btn-quiet:active,
+.btn-quiet.is-active {
+  background-color: var(--lift-2);
+  transition-duration: var(--dur-press);
+}
+
+.btn-quiet[data-copied] {
+  color: var(--live);
+}
+
+/* ── 6  Fields ──────────────────────────────────────────────────────────── */
+
+/* Form inputs use a well. */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field input,
+.field textarea,
+.field .input {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) 1.5ch;
+  color: var(--ink-strong);
+  background-color: var(--well);
+  border: var(--rule-w) solid var(--rule);
+  caret-color: var(--live-lit);
+  transition: border-color var(--dur-move) var(--ease-out);
+}
+
+.field textarea {
+  min-height: calc(var(--target) * 3);
+  line-height: var(--leading-loose);
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.field input:hover,
+.field textarea:hover,
+.field .is-hover {
+  border-color: var(--rule-strong);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field .is-focus {
+  outline-offset: -1px;
+  border-color: var(--live-lit);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+/* ── 7  Labelled data ───────────────────────────────────────────────────── */
+
+/* The single format for facts: a label above its value, with an optional note
+   below. Rules separate the cells. The outer border comes from the surface the
+   data is on. */
+.data {
+  display: grid;
+  grid-template-columns: repeat(var(--data-cols, 2), minmax(0, 1fr));
+  overflow: clip;
+}
+
+.datum {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--data-pad, 2ch) var(--space-4);
+  /* Rules on the left and top edges only. The grid clips the outer ones. */
+  box-shadow:
+    calc(var(--rule-w) * -1) 0 0 var(--rule),
+    0 calc(var(--rule-w) * -1) 0 var(--rule);
+}
+
+.datum > dt {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  font-feature-settings: "case", "cv01";
+  color: var(--ink-faint);
+}
+
+.datum > dd {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  color: var(--ink-strong);
+}
+
+.datum .note {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-body);
+  line-height: var(--leading-loose);
+  color: var(--ink-muted);
+}
+
+/* On a padded surface the data runs edge to edge and its cells use the
+   surface's padding, so labels align with the text above. */
+.data-bleed {
+  --data-pad: var(--pad);
+  margin-inline: calc(var(--pad) * -1);
+}
+
+/* One fact per line, aligned with the text column. */
+.data-list {
+  --data-cols: 1;
+  --data-pad: 0;
+}
+
+/* All facts in one row, where there is room. A fact with no note is only as
+   wide as its text and the others share the remaining width, so no cell is
+   mostly empty. */
+@media (min-width: 48rem) {
+  .data-row {
+    display: flex;
+  }
+
+  .data-row > .datum {
+    flex: 1 1 0;
+  }
+
+  .data-row > .datum:not(:has(.note)) {
+    flex: none;
+  }
+}
+
+/* ── 8  The bar ─────────────────────────────────────────────────────────── */
+
+/* The bar is sticky and the page scrolls under it, so it uses the sheet surface. */
+.bar {
+  --surface: var(--sheet);
+  --lift: var(--tone-3);
+  --lift-2: var(--tone-4);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 3ch;
+  min-height: var(--bar);
+  padding-inline: var(--gutter);
+  background-color: var(--surface);
+  border-bottom: var(--rule-w) solid var(--rule-strong);
+}
+
+/* The mark: one lattice cell with a bright green rim and a purple ring offset
+   one unit to the left. With the name beside it, it forms the lockup. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  min-height: var(--target);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+}
+
+/* A second word after the name, muted and 2ch further on. Used for the Notes lockup. */
+.lockup-part {
+  margin-left: 1ch;
+  font-weight: var(--weight-body);
+  color: var(--ink-muted);
+}
+
+.cell-mark {
+  width: 1.6em;
+  height: 1.6em;
+  flex: none;
+  fill: none;
+  stroke-linejoin: miter;
+  overflow: visible;
+}
+
+.cell-mark .rim {
+  stroke: var(--live-lit);
+  stroke-width: 2;
+}
+
+.cell-mark .ring {
+  stroke: var(--fixed);
+  stroke-width: 1.25;
+}
+
+/* Below 24 px the ring is a solid core and the rim is thicker. */
+.cell-mark.small .rim {
+  stroke-width: 3;
+}
+
+.cell-mark .core {
+  fill: var(--fixed);
+}
+
+.nav ol {
+  display: flex;
+  margin-inline: -1ch;
+}
+
+/* Index and title are 0.5ch apart. */
+.nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5ch;
+  height: var(--bar);
+  padding-inline: 1.25ch;
+  font-size: var(--text-sm);
+  line-height: var(--bar);
+  color: var(--ink-muted);
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+.nav .index {
+  font-size: var(--text-xs);
+}
+
+.nav a:hover,
+.nav a.is-hover,
+.nav a[aria-current] {
+  color: var(--ink-strong);
+}
+
+/* The mark for the current item: a bright green rule on its bottom edge. */
+.nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 1.25ch calc(var(--rule-w) * -1);
+  height: var(--mark-w);
+  background-color: var(--live-lit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+.nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* Narrow: the nav moves into a sheet that opens over the bar. It is a dialog,
+   so the page behind it is inert and Escape closes it. */
+.menu-button {
+  display: none;
+  margin-right: -1.5ch;
+}
+
+.menu {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0 var(--gutter) var(--space-3);
+  overflow: auto;
+  color: var(--ink);
+  border-width: 0 0 var(--rule-w);
+}
+
+.menu::backdrop {
+  background: var(--scrim);
+}
+
+.menu[open] {
+  animation: arrive var(--dur-sheet) var(--ease-out);
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--bar);
+  margin-right: -1.5ch;
+}
+
+.menu a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5ch;
+  min-height: var(--target);
+  padding-block: var(--space-3);
+  font-size: var(--text-lg);
+  color: var(--ink-strong);
+}
+
+.menu li {
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+.menu .index {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 47.99rem) {
+  .nav {
+    display: none;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+}
+
+/* ── 9  Section heads ───────────────────────────────────────────────────── */
+
+/* Number and title, with optional content at the far end. A strong rule under
+   the head separates it from the section content. */
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 4ch;
+  row-gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-w) solid var(--rule-strong);
+}
+
+.sec-title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+}
+
+.sec-title .index {
+  margin-right: 1ch;
+  font-weight: var(--weight-light);
+}
+
+.sec-meta {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+/* ── 10  Ledgers ────────────────────────────────────────────────────────── */
+
+/* Rows under a rule: date, title, note, and a link or toggle. A row is one line
+   where there is room and a short stack where there is not, based on the width
+   of its container. */
+.ledger {
+  container-type: inline-size;
+  --cols: 12ch minmax(0, 6fr) minmax(0, 5fr) 10ch;
+}
+
+/* A ledger whose rows each show a span of years. */
+.ledger-spans {
+  --cols: 12ch minmax(0, 5fr) minmax(0, 6fr) minmax(13rem, 3fr) 2ch;
+}
+
+.ledger-head {
+  display: none;
+}
+
+.ledger > ol > li,
+.ledger > ul > li {
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 2ch;
+  row-gap: var(--space-1);
+  align-items: baseline;
+  min-height: var(--target);
+  margin-inline: -1.5ch;
+  padding: var(--space-3) 1.5ch;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--dur-move) var(--ease-out);
+}
+
+.row::-webkit-details-marker {
+  display: none;
+}
+
+/* The mark for a hovered or open row: a bright green rule on its left edge. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--mark-w);
+  background-color: var(--live-lit);
+  transform: scaleY(0);
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+.row:hover,
+.row.is-hover,
+[open] > .row {
+  background-color: var(--lift);
+}
+
+.row:hover::before,
+.row.is-hover::before,
+[open] > .row::before {
+  transform: scaleY(1);
+}
+
+.row:active,
+.row.is-active {
+  background-color: var(--lift-2);
+  transition-duration: var(--dur-press);
+}
+
+.row > * {
+  grid-column: 1;
+}
+
+.when {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.what {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5ch;
+  align-items: baseline;
+  font-weight: var(--weight-strong);
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.who {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-body);
+  color: var(--ink-muted);
+}
+
+.row .note {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* The row's action, at its far end: expand in place, or go to another page. */
+.row .more {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  white-space: nowrap;
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+.row:hover .more,
+.row.is-hover .more,
+[open] > .row .more {
+  color: var(--live);
+}
+
+/* An expandable row shows a plus, and a minus when open. */
+.row .toggle::before {
+  content: '+';
+}
+
+[open] > .row .toggle::before {
+  content: '\2212';
+}
+
+/* The content of an open row. It has the same raised background as the row. */
+.entry {
+  display: grid;
+  gap: var(--space-4);
+  margin-inline: -1.5ch;
+  padding: var(--space-2) 1.5ch var(--space-5);
+  background-color: var(--lift);
+  box-shadow: inset var(--mark-w) 0 0 var(--live-lit);
+}
+
+.entry > p {
+  max-width: var(--measure);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.entry .data {
+  max-width: var(--measure);
+  border-block: var(--rule-w) solid var(--rule);
+}
+
+.entry .datum:first-child {
+  padding-left: 0;
+}
+
+/* A span of years on the shared time axis. Past work is grey, the current role is green, study is purple. */
+.track {
+  display: none;
+  position: relative;
+  align-self: center;
+  height: var(--space-4);
+  box-shadow:
+    inset var(--rule-w) 0 0 var(--rule),
+    inset calc(var(--rule-w) * -1) 0 0 var(--rule);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+.span {
+  position: absolute;
+  top: 50%;
+  left: calc((var(--from) - var(--t0)) / (var(--t1) - var(--t0)) * 100%);
+  width: max(3px, calc((var(--to) - var(--from)) / (var(--t1) - var(--t0)) * 100%));
+  height: var(--space-2);
+  transform: translateY(-50%);
+  background-color: var(--ink-faint);
+}
+
+.now .span {
+  background-color: var(--live-lit);
+}
+
+.study .span {
+  background-color: var(--fixed);
+}
+
+/* The year labels for the time axis, in the ledger head. */
+.axis {
+  position: relative;
+  display: block;
+  height: 1.2em;
+}
+
+.axis i {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  font-style: normal;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.axis i:first-child {
+  transform: none;
+}
+
+.axis i:last-child {
+  transform: translateX(-100%);
+}
+
+@container (min-width: 36rem) {
+  .row {
+    grid-template-columns: 12ch minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .row > .when {
+    grid-column: 1;
+  }
+
+  .row > .what,
+  .row > .note {
+    grid-column: 2;
+  }
+
+  .row .more {
+    grid-column: 3;
+  }
+
+  .entry {
+    padding-left: calc(1.5ch + 12ch + 2ch);
+  }
+}
+
+/* Wide: one line per row, under a head with column labels. */
+@container (min-width: 68rem) {
+  .ledger-head,
+  .row {
+    grid-template-columns: var(--cols);
+    column-gap: 3ch;
+  }
+
+  .ledger-head {
+    display: grid;
+    align-items: end;
+    padding-block: var(--space-2);
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+
+  .ledger-head > :last-child {
+    text-align: right;
+  }
+
+  .row > .note {
+    grid-column: 3;
+  }
+
+  .row > .track {
+    display: block;
+    grid-column: 4;
+  }
+
+  .row .more {
+    grid-column: -2;
+  }
+
+  .entry {
+    padding-left: calc(1.5ch + 12ch + 3ch);
+  }
+}
+
+/* ── 11  Plates ─────────────────────────────────────────────────────────── */
+
+/* A numbered figure, shown uncropped. The number is purple because it is a
+   reference. The Open label is green because it is interactive. */
+.plate {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: var(--space-3);
+  text-align: left;
+  border-top: var(--rule-w) solid var(--rule-strong);
+}
+
+.plate::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--rule-w) * -1) 0 auto;
+  height: var(--mark-w);
+  background-color: var(--live-lit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+.plate:hover::before,
+.plate.is-hover::before {
+  transform: scaleX(1);
+}
+
+.plate-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 2ch;
+}
+
+.plate-head .more {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+.plate:hover .more,
+.plate.is-hover .more {
+  color: var(--live);
+}
+
+.figure {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+/* Every plate figure has the same frame and fits inside it uncropped. */
+.plate {
+  min-width: 0;
+}
+
+.plate > span {
+  display: block;
+}
+
+.plate > .plate-head {
+  display: flex;
+}
+
+.plate .figure {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-block: var(--space-1) var(--space-2);
+  padding: 0;
+  overflow: hidden;
+}
+
+.plate .figure img {
+  position: absolute;
+  inset: var(--space-4);
+  width: calc(100% - 2 * var(--space-4));
+  height: calc(100% - 2 * var(--space-4));
+  object-fit: contain;
+}
+
+/* On the page, a figure with a white background is inverted to light on dark so
+   it does not show as a white panel. Hues are preserved. In the light theme it
+   is shown as published and its white blends into the page background. */
+.figure.on-white img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: lighten;
+}
+
+:is([data-theme='paper'], .paper) .figure.on-white img {
+  filter: none;
+  mix-blend-mode: multiply;
+}
+
+.plate-title {
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.plate-src {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+.plate-note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-loose);
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+/* ── 12  Dialogs ────────────────────────────────────────────────────────── */
+
+/* A dialog is layered over the page, so it uses the sheet surface. On a phone it fills the screen. */
+.dialog {
+  width: min(44rem, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-6));
+  padding: 0;
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rule-strong) var(--sheet);
+}
+
+/* Stop the page from scrolling while a dialog is open. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open] {
+  animation: arrive var(--dur-sheet) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-3);
+  }
+}
+
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2ch;
+  min-height: var(--bar);
+  padding-inline: 3ch 1.5ch;
+  background-color: var(--surface);
+  border-bottom: var(--rule-w) solid var(--rule-strong);
+}
+
+.dialog-body {
+  --pad: 3ch;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--pad) var(--space-6);
+}
+
+.dialog-body > p,
+.dialog-body > .list {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+/* In a dialog the figure is shown as published and uncropped, at the full
+   dialog width from the first frame: the image's width and height attributes
+   reserve its space before it loads. A tall figure is limited to the screen
+   height and scaled to fit. */
+.dialog-figure {
+  margin-inline: calc(var(--pad) * -1);
+  padding: 0;
+  background-color: var(--well);
+}
+
+.dialog-figure.on-white {
+  background-color: var(--printed);
+}
+
+/* In a dialog it is shown as published, on white, so it is not inverted. */
+.dialog-figure.on-white img {
+  filter: none;
+  mix-blend-mode: multiply;
+}
+
+.dialog-figure img {
+  width: 100%;
+  height: auto;
+  max-height: 62dvh;
+  object-fit: contain;
+}
+
+.dialog-tools {
+  display: flex;
+}
+
+.dialog-body > .data {
+  border-block: var(--rule-w) solid var(--rule);
+}
+
+.dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) 2ch;
+}
+
+@media (max-width: 47.99rem) {
+  .dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+  }
+
+  .dialog-head {
+    padding-inline: var(--gutter) calc(var(--gutter) - 1.5ch);
+  }
+
+  .dialog-body {
+    --pad: var(--gutter);
+  }
+}
+
+/* Lists inside a sheet or a reading column use a short rule as the bullet. */
+.list > li {
+  position: relative;
+  padding-left: 3ch;
+}
+
+.list > li::before {
+  content: '\2500';
+  position: absolute;
+  left: 0;
+  color: var(--ink-faint);
+}
+
+.list > li + li {
+  margin-top: var(--space-2);
+}
+
+/* ── 13  Code ───────────────────────────────────────────────────────────── */
+
+/* Code blocks are embedded content, so they use a well. The line and state
+   class names are the ones Shiki writes. */
+.code {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.code figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--target);
+  padding-inline: 2ch 0.5ch;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.code pre {
+  overflow-x: auto;
+  padding-block: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-loose);
+  tab-size: 4;
+  color: var(--ink);
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+/* A grid, so the newlines between line spans do not render as extra lines. */
+.code code {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  color: inherit;
+}
+
+.code .line {
+  display: block;
+  min-height: 1lh;
+  padding-inline: 2ch;
+}
+
+.code .highlighted {
+  background-color: var(--lift-2);
+  box-shadow: inset var(--mark-w) 0 0 var(--live);
+}
+
+.code .diff.add {
+  background-color: var(--green-wash);
+}
+
+.code .diff.remove {
+  background-color: var(--danger-wash);
+}
+
+/* Added and removed lines have a + or - sign as well as a background tint. */
+.code .diff {
+  position: relative;
+}
+
+.code .diff::after {
+  position: absolute;
+  left: 0.5ch;
+  top: 0;
+  color: var(--ink-muted);
+}
+
+.code .diff.add::after {
+  content: '+';
+}
+
+.code .diff.remove::after {
+  content: '\2212';
+}
+
+.code .highlighted.error {
+  box-shadow: inset var(--mark-w) 0 0 var(--danger);
+}
+
+.code .highlighted.warning {
+  box-shadow: inset var(--mark-w) 0 0 var(--warn);
+}
+
+/* A highlighted word inside a line: one tone lighter. */
+.code .highlighted-word {
+  background-color: var(--lift-2);
+}
+
+/* When some lines are focused, the others use the faint text colour, which
+   still meets the contrast minimum. On hover or focus the whole block returns
+   to its normal colours. */
+.code .has-focused .line span {
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+.code .has-focused:not(:hover):not(:focus-within) .line:not(.focused),
+.code .has-focused:not(:hover):not(:focus-within) .line:not(.focused) span {
+  color: var(--ink-faint);
+}
+
+/* Line numbers are indices, so they are purple. */
+.code .line-numbers code {
+  counter-reset: line;
+}
+
+.code .line-numbers .line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3ch;
+  margin-right: 2ch;
+  text-align: right;
+  color: var(--fixed);
+}
+
+.code .k {
+  color: var(--syn-keyword);
+}
+
+.code .t {
+  color: var(--syn-type);
+}
+
+.code .n {
+  color: var(--syn-number);
+}
+
+.code .s {
+  color: var(--syn-string);
+}
+
+.code .f {
+  color: var(--syn-fn);
+}
+
+.code .p {
+  color: var(--syn-punct);
+}
+
+.code .c {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+/* ── 14  Math ───────────────────────────────────────────────────────────── */
+
+/* KaTeX lays out each formula at build time. These rules set the font to
+   JetBrains Mono, upright and italic, at the surrounding text size. KaTeX's
+   fonts remain for glyphs JetBrains Mono lacks: blackboard and script letters,
+   tall brackets, large operators and a few symbols. The class is doubled to
+   raise specificity above KaTeX's stylesheet, whichever loads last. */
+.katex.katex,
+.katex.katex :is(.mathnormal, .mathit, .mathrm, .mathbf, .boldsymbol, .textit, .textrm, .textbf, .mainrm) {
+  font-family: var(--font-math);
+}
+
+.katex.katex {
+  font-size: 1em;
+  color: var(--ink-strong);
+}
+
+/* KaTeX adds space after a letter for the overhang of its own italic font, and
+   pulls a subscript back by the same amount. JetBrains Mono's italic has no
+   overhang, so both are removed. */
+.katex.katex .mathnormal {
+  margin-right: 0 !important;
+}
+
+.katex.katex .mathnormal + .msupsub [style*='margin-left:-'] {
+  margin-left: 0 !important;
+}
+
+/* A display formula. If it is wider than its column, it scrolls inside its own box. */
+.katex-display.katex-display {
+  margin-block: 0;
+  padding-block: var(--space-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ── 15  Reading ────────────────────────────────────────────────────────── */
+
+/* Long-form text at a 68-character line length. Styles everything a markdown
+   note can contain, using the components above. */
+.reading {
+  display: grid;
+  gap: 1.25em;
+  min-width: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+  counter-reset: section;
+}
+
+/* Prose keeps the line length. Code, tables and display formulas can extend to
+   the edge of the text column, so long lines show in full where there is room. */
+.reading > * {
+  min-width: 0;
+  max-width: var(--measure);
+}
+
+.reading > :is(.code, .katex-display, table) {
+  max-width: none;
+}
+
+/* A note's h2 looks like a section head: number, title, strong rule. */
+.reading > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+  text-wrap: balance;
+  border-bottom: var(--rule-w) solid var(--rule-strong);
+  counter-increment: section;
+  scroll-margin-top: calc(var(--bar) + var(--space-5));
+}
+
+.reading > h2::before {
+  content: counter(section, decimal-leading-zero);
+  font-weight: var(--weight-light);
+  color: var(--fixed);
+}
+
+.reading > :is(h3, h4) {
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  color: var(--ink-strong);
+  scroll-margin-top: calc(var(--bar) + var(--space-5));
+}
+
+.reading > h4 {
+  font-size: var(--text-body);
+}
+
+/* A heading links to itself and keeps heading styling. Its touch target extends
+   above and below the line without adding height. */
+.reading .heading-anchor {
+  display: inline-block;
+  margin-block: calc((1lh - var(--target)) / 2);
+  padding-block: calc((var(--target) - 1lh) / 2);
+  color: inherit;
+}
+
+/* Inline code has no box. It uses the slashed zero and a stronger text colour. */
+.reading :not(pre) > code {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+  color: var(--ink-strong);
+}
+
+.reading blockquote {
+  display: grid;
+  gap: 1em;
+  padding-left: 3ch;
+  color: var(--ink-muted);
+  box-shadow: inset var(--mark-w) 0 0 var(--purple-deep);
+}
+
+/* Unordered lists use a short rule as the bullet. Ordered lists show their number as an index. */
+.reading :is(ul, ol) {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.reading li {
+  position: relative;
+  padding-left: 3ch;
+}
+
+.reading li > :is(ul, ol) {
+  margin-top: var(--space-2);
+}
+
+.reading ul > li::before {
+  content: '\2500';
+  position: absolute;
+  left: 0;
+  color: var(--ink-faint);
+}
+
+.reading ol {
+  counter-reset: item;
+}
+
+.reading ol > li {
+  counter-increment: item;
+}
+
+.reading ol > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  color: var(--fixed);
+}
+
+.reading hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+/* A table wider than the column scrolls inside it. */
+.reading table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  border-collapse: collapse;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.reading :is(th, td) {
+  padding: var(--space-3) 3ch var(--space-3) 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.reading th {
+  padding-block: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-faint);
+  border-bottom-color: var(--rule-strong);
+}
+
+.reading td {
+  color: var(--ink-muted);
+}
+
+/* Images are embedded content, so they use a well. */
+.reading img {
+  height: auto;
+  background-color: var(--well);
+  border: var(--rule-w) solid var(--rule);
+}
+
+/* Footnote references and back-links are numbers, so they are purple. */
+.reading .ref,
+.reading [data-footnote-ref],
+.reading [data-footnote-backref] {
+  padding-inline: 0.25ch;
+  font-size: var(--text-xs);
+  color: var(--fixed);
+  text-decoration: none;
+}
+
+.reading .ref {
+  vertical-align: super;
+  line-height: 0;
+}
+
+.reading :is([data-footnote-ref], [data-footnote-backref]):hover {
+  color: var(--fixed-lit);
+}
+
+.reading .footnotes {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-loose);
+  color: var(--ink-muted);
+  border-top: var(--rule-w) solid var(--rule-strong);
+}
+
+/* ── Contents ── a note's table of contents. The current section has the green mark. */
+.contents {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.contents > .label {
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-w) solid var(--rule-strong);
+}
+
+.contents a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  min-height: var(--target);
+  padding: var(--space-3) 0 var(--space-3) 1.5ch;
+  color: var(--ink-muted);
+  border-bottom: var(--rule-w) solid var(--rule);
+  transition: color var(--dur-move) var(--ease-out);
+}
+
+.contents a.is-sub {
+  padding-left: 5.5ch;
+}
+
+.contents a::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--mark-w);
+  background-color: var(--live-lit);
+  transform: scaleY(0);
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+.contents a:hover,
+.contents a[aria-current] {
+  color: var(--ink-strong);
+}
+
+.contents a[aria-current]::before {
+  transform: scaleY(1);
+}
+
+.contents a[aria-current] .index {
+  color: var(--fixed-lit);
+}
+
+/* ── 16  Frame ──────────────────────────────────────────────────────────── */
+
+/* The page column: at most twelve grid columns wide, with a gutter that grows
+   with the window. */
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The skip link: the first focusable element. */
+.skip {
+  position: absolute;
+  top: -100%;
+  left: var(--gutter);
+  z-index: 20;
+  background-color: var(--sheet);
+}
+
+.skip:focus {
+  top: var(--space-2);
+}
+
+/* A numbered page section. A strong rule under its head separates it from the content. */
+.sec {
+  padding-top: var(--space-8);
+  scroll-margin-top: var(--bar);
+}
+
+.sec > .shell > .sec-head + * {
+  margin-top: var(--space-5);
+}
+
+.sec > .shell > .sec-head + .ledger {
+  margin-top: 0;
+}
+
+/* The degree follows the name at 0.4 of its size, with body size as the minimum. */
+.degree {
+  margin-left: 0.5ch;
+  font-size: max(calc(1em * var(--ratio-degree)), var(--text-lg));
+  font-weight: var(--weight-light);
+  letter-spacing: var(--track-body);
+  color: var(--ink-muted);
+}
+
+/* Page footer. */
+.colophon {
+  padding-block: var(--space-5) var(--space-6);
+  border-top: var(--rule-w) solid var(--rule-strong);
+}
+
+.colophon > .shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) 4ch;
+}
+
+.colophon .mark {
+  min-height: 0;
+}
+
+/* ── 17  Opening ────────────────────────────────────────────────────────── */
+
+/* The hero. The text takes the leading grid columns and the lattice takes the
+   rest, out to the window edge. Text is never placed over the lattice. The
+   strip below the hero ends the lattice.
+   `--hero-cols` is the number of grid columns the text takes. */
+.hero-stage {
+  --hero-cols: 7;
+  position: relative;
+  overflow: clip;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-6);
+  align-items: center;
+  min-height: clamp(30rem, 100svh - var(--bar) - 8rem, 44rem);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / span var(--hero-cols);
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-8);
+}
+
+.hero-light {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  left: calc(50% + (min(var(--shell), 100%) - 2 * var(--gutter)) * (var(--hero-cols) - 6) / 12 + var(--space-6) * var(--hero-cols) / 12);
+}
+
+.hero-light canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-foot {
+  border-inline: 0;
+}
+
+.hero-foot .datum:first-child {
+  padding-left: 0;
+  box-shadow: none;
+}
+
+/* The facts under the hero: two per row on a phone. The first in each row aligns with the text above. */
+.hero-foot .data {
+  --data-cols: 2;
+}
+
+.hero-foot .datum:nth-child(odd) {
+  padding-left: 0;
+}
+
+/* In the single-row layout the last fact ends at the right edge of the page column. */
+@media (min-width: 48rem) {
+  .hero-foot .datum:nth-child(odd):not(:first-child) {
+    padding-left: var(--data-pad, 2ch);
+  }
+
+  .hero-foot .datum:last-child {
+    padding-right: 0;
+  }
+}
+
+/* The name is as large as its size token and its column allow, on one line with the degree. */
+.hero-copy {
+  container-type: inline-size;
+}
+
+.hero-copy .display {
+  font-size: min(var(--text-display), 12cqi);
+  white-space: nowrap;
+}
+
+/* The tagline, in a light weight. */
+.hero-line {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-title);
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.hero-copy .lead {
+  max-width: 58ch;
+  color: var(--ink-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 3ch;
+}
+
+/* A short hero for inner pages: only as tall as its text. */
+.hero-stage.is-short .hero-grid {
+  min-height: 0;
+}
+
+.hero-stage.is-short {
+  --hero-cols: 8;
+}
+
+/* Narrow: the lattice is a band across the top and the text follows it. */
+@media (max-width: 63.99rem) {
+  .hero-stage {
+    display: grid;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .hero-copy {
+    grid-column: 1 / -1;
+    padding-block: var(--space-7);
+  }
+
+  .hero-light {
+    position: relative;
+    inset: auto;
+    height: 20rem;
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+
+  .hero-stage.is-short .hero-light {
+    height: 9rem;
+  }
+}
+
+/* ── 18  Print ──────────────────────────────────────────────────────────── */
+
+/* Print uses the light theme: tokens.css applies the light tokens under @media
+   print. These rules hide what does not apply on paper (the bar, the lattice,
+   buttons, scrolling) and wrap long lines of code. */
+@media print {
+  .bar,
+  .skip,
+  .hero-light,
+  .contents,
+  .dialog-tools,
+  .hero-actions,
+  [data-copy] {
+    display: none;
+  }
+
+  .figure.on-white img {
+    filter: none;
+    mix-blend-mode: multiply;
+  }
+
+  .code pre {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .code code {
+    width: auto;
+  }
+}

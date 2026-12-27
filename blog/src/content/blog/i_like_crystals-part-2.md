@@ -14,7 +14,7 @@ that looks nothing like a crystal. So let's see what I meant.
 
 After finishing my doctorate, I ended up working much closer to
 cryptography and decentralized finance (DeFi), and the thing I kept bumping into was a class of problem that *felt* structurally
-identical to the physics on which I had focused extensively for years, while nearly every protocol developer that was knowledgable 
+identical to the physics on which I had focused extensively for years, while nearly every protocol developer that was knowledgeable 
 on the subject felt that the overlap was minimal due to the drastically
 different phenomena each field aimed to describe.
 
@@ -334,7 +334,7 @@ for_each_interior(nu.interior(), |idx| rate.set(idx, side.fill_rate(depth_at(idx
 At $q = q_{\max}$ the buy quote is withdrawn, so the depth is $\infty$, so the intensity is
 zero, so the jump **never fires**. Inventory stays inside $[q_{\min}, q_{\max}]$ with no
 clamp, no branch, and no assertion anywhere in the ensemble code. The economics wrote the
-constraint and the numerics just... obeyed it. A nice reuslt. The bound isn't enforced. It's *implied*.
+constraint and the numerics just... obeyed it. A nice result. The bound isn't enforced. It's *implied*.
 
 ## But does it actually work??
 
@@ -405,8 +405,8 @@ $$
 Normally when people solve for this to get the current stable timestep, they check the diffusion and advection limits independently, which normally results in a timestep twice as large as it needs to be where the $\nu$ where both terms peak, which then promptly blows up mid-horizon. This means we need to compute this
 stable $dt$ from the joint distribution here.
 
-The $d\nu^2$ is the whole problem, and it comes entirely from the *linear* advection–
-diffusion part. The nonlinear fill terms (the expensive exponentials) have no spatial
+The $d\nu^2$ is the whole problem, and it comes entirely from the *linear*
+advection–diffusion part. The nonlinear fill terms (the expensive exponentials) have no spatial
 derivatives at all, so they impose no grid-dependent restriction whatsoever. Their stable
 step is bounded by the fill intensity, full stop (Gershgorin on the fill Jacobian bounds the
 spectral radius by $2(\lambda^s + \lambda^b)$, and I take a 0.4 safety factor):

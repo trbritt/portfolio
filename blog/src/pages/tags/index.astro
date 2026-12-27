@@ -1,42 +1,49 @@
 ---
+/** Every tag, with the newest note filed under it. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTagIndex } from '@/lib/posts';
+import { isoDate } from '@/consts';
 
 const tags = [...(await getTagIndex()).entries()];
 ---
 
-<BaseLayout title="Tags" description="Every topic covered on the blog.">
-  <div class="mx-auto w-full max-w-4xl">
-    <div class="panel-heading">
-      <h1 class="text-sm">Tags</h1>
-      <span class="text-xs text-terminal-dim">{tags.length} total</span>
+<BaseLayout title="Tags" description="Every subject these notes are filed under.">
+  <section class="sec" aria-labelledby="h-tags">
+    <div class="shell">
+      <header class="sec-head">
+        <h1 class="sec-title" id="h-tags"><span class="index">02</span>Tags</h1>
+        <p class="sec-meta">Newest first</p>
+      </header>
+      {
+        tags.length === 0 ? (
+          <p class="muted">Nothing is filed yet.</p>
+        ) : (
+          <div class="ledger ledger-tags">
+            <div class="ledger-head" aria-hidden="true">
+              <span class="label">Last filed</span>
+              <span class="label">Tag</span>
+              <span class="label">Latest note</span>
+              <span class="label">Open</span>
+            </div>
+            <ol>
+              {tags.map(([tag, posts]) => (
+                <li>
+                  <a class="row" href={`/tags/${tag}/`}>
+                    <span class="when">
+                      {posts[0] && <time datetime={isoDate(posts[0].data.pubDate)}>{isoDate(posts[0].data.pubDate)}</time>}
+                    </span>
+                    <span class="what">{tag}</span>
+                    <span class="note">{posts[0]?.data.title}</span>
+                    <span class="more" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )
+      }
     </div>
-
-    {
-      tags.length === 0 ? (
-        <p class="text-sm text-terminal-dim">No tags yet.</p>
-      ) : (
-        <ul class="grid gap-3 sm:grid-cols-2">
-          {tags.map(([tag, posts]) => (
-            <li>
-              <a
-                href={`/tags/${tag}/`}
-                class="flex items-baseline justify-between gap-4 border border-terminal-line p-4 no-underline transition-colors hover:border-terminal-accent"
-              >
-                <span class="text-sm text-terminal-text">
-                  <span class="text-terminal-accentDim" aria-hidden="true">
-                    #
-                  </span>
-                  {tag}
-                </span>
-                <span class="text-xs text-terminal-dim">
-                  {posts.length} {posts.length === 1 ? 'post' : 'posts'}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </div>
+  </section>
 </BaseLayout>

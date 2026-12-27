@@ -1,0 +1,67 @@
+---
+/**
+ * A note's table of contents. h2 entries are numbered like the note's headings
+ * and h3 entries are indented. The current section is highlighted.
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+let section = 0;
+const entries = Astro.props.headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ ...h, index: h.depth === 2 ? String(++section).padStart(2, '0') : null }));
+---
+
+{
+  entries.length > 1 && (
+    <nav class="contents" aria-labelledby="h-contents">
+      <p class="label" id="h-contents">
+        Contents
+      </p>
+      <ol>
+        {entries.map((entry) => (
+          <li>
+            <a class:list={[entry.index === null && 'is-sub']} href={`#${entry.slug}`} data-contents={entry.slug}>
+              {entry.index && <span class="index">{entry.index}</span>}
+              <span>{entry.text}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  // Highlight the current section: the last heading above the top third of the window.
+  // Uses heading positions instead of an IntersectionObserver, so it is also correct
+  // after jumping into the middle of a note. The links work without this script.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-contents]')];
+  const headings = links.map((link) => document.getElementById(link.dataset.contents ?? ''));
+
+  if (links.length > 0) {
+    let queued = false;
+    const mark = () => {
+      queued = false;
+      const line = innerHeight / 3;
+      let current = -1;
+      headings.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top <= line) current = i;
+      });
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const queue = () => {
+      if (!queued) requestAnimationFrame(mark);
+      queued = true;
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    mark();
+  }
+</script>

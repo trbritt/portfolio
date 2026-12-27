@@ -1,0 +1,44 @@
+---
+/**
+ * A table of notes: publish date, title and tags, description, and reading
+ * time. Each row links to its note.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { isoDate, readingTime } from '@/consts';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<div class="ledger">
+  <div class="ledger-head" aria-hidden="true">
+    <span class="label">Published</span>
+    <span class="label">Note</span>
+    <span class="label">About</span>
+    <span class="label">Reading</span>
+  </div>
+  <ol>
+    {
+      posts.map((post) => (
+        <li>
+          <a class="row" href={`/posts/${post.id}/`}>
+            <span class="when">
+              <time datetime={isoDate(post.data.pubDate)}>{isoDate(post.data.pubDate)}</time>
+            </span>
+            <span class="what">
+              {post.data.title}
+              <span class="who">{[...(post.data.draft ? ['Draft'] : []), ...post.data.tags].join(' · ')}</span>
+            </span>
+            <span class="note">{post.data.description}</span>
+            <span class="more">
+              {readingTime(post.body)} min <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</div>

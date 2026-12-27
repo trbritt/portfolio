@@ -45,3 +45,14 @@ next-env.d.ts
 ./package-lock.json
 
 .idea
+
+# written by design/build.mjs, which every dev and build script runs first
+design/tokens.css
+design/tokens.json
+design/light-data.json
+design/mark.json
+design/brand/*.html
+/public/fonts/
+/public/favicon.svg
+blog/public/fonts/
+blog/public/favicon.svg

@@ -1,0 +1,106 @@
+---
+/**
+ * The top bar: lockup, the two sections, a link to tbritt.xyz, and the theme
+ * switch. On narrow screens the sections move into a menu dialog.
+ */
+import Mark from '@/components/Mark.astro';
+import { SECTIONS, SITE } from '@/consts';
+
+const path = Astro.url.pathname;
+/** `page` on the section's own page, `true` on a page inside it. */
+const current = (href: string) => {
+  if (path === href) return 'page';
+  const inside = href === '/' ? path.startsWith('/posts/') : path.startsWith(href);
+  return inside ? 'true' : undefined;
+};
+const away = new URL(SITE.portfolio).host;
+---
+
+<header class="bar">
+  <a class="mark" href="/" aria-label="tbritt notes, the index">
+    <Mark />
+    <span>tbritt</span><span class="lockup-part">notes</span>
+  </a>
+
+  <nav class="nav" aria-label="Site">
+    <ol>
+      {
+        SECTIONS.map((s) => (
+          <li>
+            <a href={s.href} aria-current={current(s.href)}>
+              <span class="index">{s.index}</span>
+              {s.title}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={SITE.portfolio}>{away} <span aria-hidden="true">↗</span></a>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="bar-tools">
+    <button class="btn-quiet theme-switch" type="button" data-theme-switch>
+      <span class="when-dark">Light</span><span class="when-paper">Dark</span><span class="visually-hidden"> theme</span>
+    </button>
+    <button class="btn-quiet menu-button" type="button" aria-haspopup="dialog" data-menu-open>Menu</button>
+  </div>
+
+  <dialog class="menu sheet" id="menu" aria-label="Site">
+    <div class="menu-head">
+      <span class="mark">
+        <Mark />
+        <span>tbritt</span><span class="lockup-part">notes</span>
+      </span>
+      <form method="dialog">
+        <button class="btn-quiet" type="submit">Close</button>
+      </form>
+    </div>
+    <nav aria-label="Site">
+      <ol>
+        {
+          SECTIONS.map((s) => (
+            <li>
+              <a href={s.href} aria-current={current(s.href)}>
+                <span class="index">{s.index}</span>
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={SITE.portfolio}>{away} <span aria-hidden="true">↗</span></a>
+        </li>
+      </ol>
+    </nav>
+  </dialog>
+</header>
+
+<script>
+  const root = document.documentElement;
+
+  // Theme switch. Stores the choice in localStorage. The default is dark.
+  // CSS picks the label from the theme, so it is correct on the first frame.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')) {
+    button.addEventListener('click', () => {
+      const paper = root.dataset.theme !== 'paper';
+      if (paper) root.dataset.theme = 'paper';
+      else delete root.dataset.theme;
+      const colour = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (colour) colour.content = (paper ? colour.dataset.paper : colour.dataset.dark) ?? colour.content;
+      try {
+        localStorage.setItem('theme', paper ? 'paper' : 'dark');
+      } catch {
+        // Without storage the choice lasts until the page unloads.
+      }
+    });
+  }
+
+  // The menu is a native dialog, which handles focus. A click on the backdrop closes it.
+  const menu = document.querySelector<HTMLDialogElement>('#menu');
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  menu?.addEventListener('click', (event) => {
+    if (event.target === menu) menu.close();
+  });
+</script>

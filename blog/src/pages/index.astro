@@ -1,79 +1,69 @@
 ---
+/** Index page: intro, latest note, author, then every note, newest first. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PostCard from '@/components/PostCard.astro';
+import NoteLedger from '@/components/NoteLedger.astro';
 import { getPublishedPosts } from '@/lib/posts';
-import { SITE } from '@/consts';
+import { SITE, isoDate } from '@/consts';
 
 const posts = await getPublishedPosts();
+const latest = posts[0];
+const [before, phrase, after] = SITE.line;
+const away = new URL(SITE.portfolio).host;
 ---
 
 <BaseLayout>
-  <div class="mx-auto w-full max-w-4xl">
-    <section class="mb-16">
-      <h1 class="text-xl leading-relaxed md:text-2xl">
-        <span class="text-terminal-accent" aria-hidden="true">&gt;</span>
-        <span
-          data-typed
-          data-text="whoami && cat ./notes/README"
-          class="ml-2 text-terminal-text">whoami && cat ./notes/README</span
-        ><span class="cursor-block ml-1" aria-hidden="true"></span>
-      </h1>
-
-      <p class="mt-8 max-w-[62ch] font-prose text-lg leading-relaxed text-terminal-muted">
-        {SITE.description} Written by {SITE.author}, Ph.D. — longer-form companions to
-        the work listed on
-        <a
-          href={SITE.portfolio}
-          class="text-terminal-accent underline underline-offset-4 transition-colors hover:text-terminal-text"
-          >tbritt.xyz</a
-        >.
-      </p>
-    </section>
-
-    <section>
-      <div class="panel-heading">
-        <h2 class="text-sm">Entries</h2>
-        <span class="text-xs text-terminal-dim">
-          {posts.length}
-          {posts.length === 1 ? 'record' : 'records'}
-        </span>
-      </div>
-
-      {
-        posts.length === 0 ? (
-          <p class="border border-dashed border-terminal-line p-8 text-center text-sm text-terminal-dim">
-            No entries yet. Add a file to <code>src/content/blog/</code> to get started.
+  <section class="hero" aria-labelledby="h-name">
+    <div class="hero-stage is-short">
+      <div class="hero-light keyed" data-lattice aria-hidden="true"></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1 class="display" id="h-name">{SITE.title}</h1>
+          <p class="hero-line">{before}<em class="lit">{phrase}</em>{after}</p>
+          <p class="lead">{SITE.lead}</p>
+          <p class="hero-actions">
+            {
+              latest && (
+                <a class="btn btn-primary" href={`/posts/${latest.id}/`}>
+                  Read the latest
+                </a>
+              )
+            }
           </p>
-        ) : (
-          <div class="space-y-4">
-            {posts.map((post) => (
-              <PostCard post={post} />
-            ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-foot sheet">
+      <div class="shell">
+        <dl class="data data-row" aria-label="At a glance">
+          <div class="datum">
+            <dt>Latest</dt>
+            <dd>
+              {latest ? isoDate(latest.data.pubDate) : 'Nothing yet'}
+              {latest && <span class="note">{latest.data.title}</span>}
+            </dd>
           </div>
-        )
-      }
-    </section>
-  </div>
+          <div class="datum">
+            <dt>Written by</dt>
+            <dd>
+              {SITE.author}, {SITE.degree}
+              <span class="note">
+                <a class="link link-block" href={SITE.portfolio}>{away} <span aria-hidden="true">↗</span></a>
+              </span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="notes" aria-labelledby="h-notes">
+    <div class="shell">
+      <header class="sec-head">
+        <h2 class="sec-title" id="h-notes"><span class="index">01</span>Notes</h2>
+        <p class="sec-meta">Newest first</p>
+      </header>
+      {posts.length > 0 ? <NoteLedger posts={posts} /> : <p class="muted">Nothing is published yet.</p>}
+    </div>
+  </section>
 </BaseLayout>
-
-<script>
-  // One-shot typewriter on the landing prompt only — the portfolio's signature
-  // effect, kept off article pages where it would delay reading.
-  const el = document.querySelector<HTMLElement>('[data-typed]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (el && !reduceMotion) {
-    const text = el.dataset.text ?? '';
-    el.textContent = '';
-    let i = 0;
-
-    const tick = () => {
-      el.textContent = text.slice(0, ++i);
-      if (i < text.length) {
-        // Slight jitter so it reads as typing rather than a marquee.
-        setTimeout(tick, 45 * (0.75 + Math.random() * 0.5));
-      }
-    };
-    setTimeout(tick, 250);
-  }
-</script>

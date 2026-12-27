@@ -1,0 +1,164 @@
+/* tbritt.xyz: layout for this page.
+
+   Component styles are in design/kit.css. This file only positions them.
+   Mobile first: sections stack at every width, and wider layouts add columns.
+
+   This site uses no Tailwind utilities, so none are generated. To use one, add
+   `@tailwind utilities;` below this comment and use the kit's prefix:
+   `tw-flex`, `tw-text-green`. See design/tailwind-preset.cjs. */
+
+/* ── 01 Profile: the account beside the list ────────────────────────────── */
+
+.profile {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.skills {
+  align-self: start;
+  border-block: var(--rule-w) solid var(--rule);
+}
+
+@media (min-width: 64rem) {
+  .profile {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-6);
+  }
+}
+
+/* ── 02 Experience: what the colours of a span mean ─────────────────────── */
+
+.sec-meta .key {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  margin-left: 2ch;
+}
+
+.sec-meta .key:first-child {
+  margin-left: 0;
+}
+
+.swatch {
+  width: 2ch;
+  height: var(--space-2);
+  background-color: var(--ink-faint);
+}
+
+.swatch.now {
+  background-color: var(--live);
+}
+
+.swatch.study {
+  background-color: var(--fixed);
+}
+
+/* ── 03 Research: the plates ────────────────────────────────────────────── */
+
+.plates {
+  display: grid;
+  gap: var(--space-6) var(--space-6);
+}
+
+@media (min-width: 40rem) {
+  .plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Where there is room: the two newest large, and the three papers under them. */
+@media (min-width: 64rem) {
+  .plates {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .plates > li {
+    grid-column: span 2;
+  }
+
+  .plates > li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+/* A piece's facts: one to a line on a phone, side by side where there is room. */
+.piece-facts {
+  --data-cols: 1;
+}
+
+@media (min-width: 48rem) {
+  .piece-facts {
+    --data-cols: 2;
+  }
+}
+
+/* ── 05 Contact: the second large line on the page ──────────────────────── */
+
+.contact {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  /* The open at-sign, here and nowhere else. */
+  font-feature-settings: "cv13", "cv01";
+  overflow-wrap: anywhere;
+  color: var(--display-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--green-deep);
+  text-decoration-thickness: var(--mark-w);
+  text-underline-offset: 0.16em;
+  transition:
+    color var(--dur-move) var(--ease-out),
+    text-decoration-color var(--dur-move) var(--ease-out);
+}
+
+.mail:hover {
+  color: var(--live-lit);
+  text-decoration-color: currentColor;
+}
+
+.mail:active {
+  color: var(--live-hot);
+}
+
+.contact-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) 4ch;
+}
+
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4ch;
+}
+
+@media (min-width: 64rem) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+/* ── Dialogs on this page ───────────────────────────────────────────────── */
+
+.dialog-narrow {
+  width: min(36rem, 100% - 2 * var(--gutter));
+}
+
+@media (max-width: 47.99rem) {
+  .dialog-narrow {
+    width: 100%;
+  }
+}
+
+/* ── The foot ───────────────────────────────────────────────────────────── */
+
+.colophon {
+  margin-top: var(--space-9);
+}

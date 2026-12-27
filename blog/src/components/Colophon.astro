@@ -1,0 +1,24 @@
+---
+/** Page footer: one-sentence bio, lockup, links and copyright. */
+import Mark from '@/components/Mark.astro';
+import { SITE } from '@/consts';
+
+const year = new Date().getFullYear();
+const away = new URL(SITE.portfolio).host;
+---
+
+<footer class="colophon">
+  <div class="shell">
+    <p class="colophon-about"><span>{SITE.sentence}</span></p>
+    <span class="mark">
+      <Mark />
+      <span>tbritt</span><span class="lockup-part">notes</span>
+    </span>
+    <span class="colophon-links">
+      <a class="link link-block" href={SITE.portfolio}>{away} <span aria-hidden="true">↗</span></a>
+      <a class="link link-block" href="/rss.xml">RSS</a>
+      <a class="link link-block" href={`mailto:${SITE.email}`}>Write to me</a>
+    </span>
+    <span class="label">© {year} {SITE.author}</span>
+  </div>
+</footer>

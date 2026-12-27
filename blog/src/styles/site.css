@@ -1,0 +1,169 @@
+/* blogs.tbritt.xyz: layout for these pages.
+
+   Component styles are in design/kit.css. This file only positions them.
+   Mobile first: everything is one column, and wider layouts assign grid
+   columns.
+
+   This site uses no Tailwind utilities, so none are generated. To use one, add
+   `@tailwind utilities;` below this comment and use the kit's prefix:
+   `tw-flex`, `tw-text-green`. See design/tailwind-preset.cjs. */
+
+/* ── The bar ────────────────────────────────────────────────────────────── */
+
+/* The nav is at the right, before the theme switch. */
+.bar .nav {
+  margin-left: auto;
+}
+
+/* The switch and menu buttons have their own padding, so a negative margin
+   aligns the group with the gutter. The group uses the buttons' font size so
+   its `ch` units match theirs. */
+.bar-tools {
+  display: flex;
+  margin-right: -1.5ch;
+  font-size: var(--text-sm);
+}
+
+.bar-tools .menu-button {
+  margin-right: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .bar-tools {
+    margin-left: auto;
+  }
+}
+
+/* ── A note ─────────────────────────────────────────────────────────────── */
+
+.article {
+  padding-top: var(--space-7);
+}
+
+.article-grid {
+  display: grid;
+  row-gap: var(--space-7);
+}
+
+.article-grid > * {
+  min-width: 0;
+}
+
+.article-head {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.article-head .lead {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+}
+
+/* What the note is and when: ruled above and below, flush with the text.
+   Two facts to a row on a phone; a fact left alone on the last row takes the row. */
+.article-meta {
+  border-block: var(--rule-w) solid var(--rule);
+}
+
+.article-meta .datum:nth-child(odd) {
+  padding-left: 0;
+}
+
+.article-meta .datum:nth-child(odd):last-child {
+  grid-column: 1 / -1;
+}
+
+.article-meta .tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 3ch;
+}
+
+/* The sections beside the text need the room of a wide window. */
+.article-rail {
+  display: none;
+}
+
+/* Where there is room they share one row. */
+@media (min-width: 36rem) {
+  .article-meta {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .article-meta .datum:nth-child(odd):not(:first-child) {
+    padding-left: var(--data-pad, 2ch);
+  }
+
+  .article-meta .datum:nth-child(odd):last-child {
+    grid-column: auto;
+  }
+}
+
+/* Wide: text takes eight of the twelve columns, which is also the maximum
+   width of a code block. The contents take the last three and are sticky. */
+@media (min-width: 64rem) {
+  .article-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .article-grid > * {
+    grid-column: 1 / span 8;
+  }
+
+  .article-grid > .article-rail {
+    display: block;
+    grid-column: 10 / span 3;
+    grid-row: 1 / span 3;
+  }
+
+  .article-rail > .contents {
+    position: sticky;
+    top: calc(var(--bar) + var(--space-5));
+    max-height: calc(100dvh - var(--bar) - 2 * var(--space-5));
+    overflow-y: auto;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+}
+
+/* ── Tags ───────────────────────────────────────────────────────────────── */
+
+/* A tag's row: when it was last written under, the tag, that note, and the way in. */
+.ledger-tags {
+  --cols: 12ch minmax(0, 3fr) minmax(0, 8fr) 6ch;
+}
+
+/* ── A page that is not there ───────────────────────────────────────────── */
+
+.missing {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--measure);
+  padding-block: var(--space-7);
+}
+
+/* ── The foot ───────────────────────────────────────────────────────────── */
+
+.colophon {
+  margin-top: var(--space-9);
+}
+
+/* The sentence about the author has the first line of the foot to itself, at the measure. */
+.colophon-about {
+  flex-basis: 100%;
+  padding-bottom: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.colophon-about > span {
+  display: block;
+  max-width: var(--measure);
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 3ch;
+}
