@@ -1,0 +1,12 @@
+---
+/**
+ * The mark: one lattice cell with a green rim and a purple ring offset one unit
+ * to the left. Geometry comes from design/mark.json.
+ */
+import mark from '../../../design/mark.json';
+---
+
+<svg class="cell-mark" viewBox={`0 0 ${mark.grid} ${mark.grid}`} aria-hidden="true">
+  <polygon class="ring" points={mark.full.ring}></polygon>
+  <polygon class="rim" points={mark.full.rim}></polygon>
+</svg>

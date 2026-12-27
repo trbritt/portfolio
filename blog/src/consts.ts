@@ -1,37 +1,38 @@
-export const SITE = {
-  title: 'trbritt | notes',
-  description:
-    'Notes on high performance computing, cryptography, numerical methods, and physics.',
-  author: 'Tristan Britt',
-  /** The portfolio this blog hangs off. */
-  portfolio: 'https://tbritt.xyz',
-  email: 'hello@tbritt.xyz',
-} as const;
+/**
+ * Site-wide strings for Notes. Copy is plain and first person, the site is
+ * always called Notes, and dates are ISO dates.
+ */
+import identity from '../../design/identity.json';
 
-export const NAV = [
-  { label: 'posts', href: '/' },
-  { label: 'tags', href: '/tags/' },
-  { label: 'rss', href: '/rss.xml' },
-  { label: '../portfolio', href: SITE.portfolio },
+export const SITE = {
+  /** Site name. The lockup beside the mark reads: tbritt notes. */
+  title: 'Notes',
+  /** Author, tagline and one-sentence bio are shared by both sites: design/identity.json. */
+  author: identity.name,
+  degree: identity.degree,
+  line: identity.line,
+  sentence: identity.sentence,
+  email: identity.email,
+  /** The portfolio site. */
+  portfolio: identity.site,
+  /** Meta description, used by search results and link previews. */
+  description: `Notes on high-performance computing, cryptography, numerical methods and physics, by ${identity.name}.`,
+  /** The opening paragraph of the index. */
+  lead: 'Long accounts of how the systems I build work: cryptography, concurrency, numerical methods and physics, with the code and the mathematics left in.',
+};
+
+/** Site sections, numbered as in the bar. */
+export const SECTIONS = [
+  { index: '01', title: 'Notes', href: '/' },
+  { index: '02', title: 'Tags', href: '/tags/' },
 ] as const;
 
-/** ISO date for <time datetime>, and the terminal-styled date users see. */
+/** ISO date, YYYY-MM-DD. */
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function displayDate(date: Date): string {
-  return date
-    .toLocaleDateString('en-CA', {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      timeZone: 'UTC',
-    })
-    .toUpperCase();
-}
-
-/** Rough reading time; 220wpm is a reasonable pace for technical prose. */
+/** Reading time in minutes at 220 words per minute. */
 export function readingTime(body: string | undefined): number {
   const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));

@@ -1,7 +1,8 @@
 ---
+/** One tag: the notes filed under it, newest first. */
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PostCard from '@/components/PostCard.astro';
+import NoteLedger from '@/components/NoteLedger.astro';
 import { getTagIndex } from '@/lib/posts';
 
 export const getStaticPaths = (async () => {
@@ -15,28 +16,16 @@ export const getStaticPaths = (async () => {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`#${tag}`} description={`Posts tagged ${tag}.`}>
-  <div class="mx-auto w-full max-w-4xl">
-    <a
-      href="/tags/"
-      class="inline-flex items-baseline gap-2 text-xs text-terminal-dim no-underline transition-colors hover:text-terminal-accent"
-    >
-      <span class="text-terminal-accent" aria-hidden="true">&gt;</span>
-      cd ..
-    </a>
-
-    <div class="panel-heading mt-8">
-      <h1 class="text-sm">
-        <span class="text-terminal-accentDim" aria-hidden="true">#</span>{tag}
-      </h1>
-      <span class="text-xs text-terminal-dim">
-        {posts.length}
-        {posts.length === 1 ? 'record' : 'records'}
-      </span>
+<BaseLayout title={`Filed under ${tag}`} description={`Notes filed under ${tag}.`}>
+  <section class="sec" aria-labelledby="h-tag">
+    <div class="shell">
+      <header class="sec-head">
+        <h1 class="sec-title" id="h-tag"><span class="index">02</span>Filed under {tag}</h1>
+        <p class="sec-meta">
+          <a class="link link-block" href="/tags/">All tags</a>
+        </p>
+      </header>
+      <NoteLedger posts={posts} />
     </div>
-
-    <div class="space-y-4">
-      {posts.map((post) => <PostCard post={post} />)}
-    </div>
-  </div>
+  </section>
 </BaseLayout>

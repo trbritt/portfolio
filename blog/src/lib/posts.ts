@@ -11,7 +11,7 @@ export async function getPublishedPosts(): Promise<CollectionEntry<'blog'>[]> {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-/** Tag slug -> posts carrying it, ordered by descending post count. */
+/** Tag -> the notes filed under it, newest first. The tags are ordered the same way: by their newest note. */
 export async function getTagIndex(): Promise<Map<string, CollectionEntry<'blog'>[]>> {
   const posts = await getPublishedPosts();
   const index = new Map<string, CollectionEntry<'blog'>[]>();
@@ -24,10 +24,7 @@ export async function getTagIndex(): Promise<Map<string, CollectionEntry<'blog'>
     }
   }
 
-  return new Map(
-    [...index.entries()].sort(
-      ([aTag, aPosts], [bTag, bPosts]) =>
-        bPosts.length - aPosts.length || aTag.localeCompare(bTag)
-    )
-  );
+  // `posts` is newest first, so each tag's first note is its newest.
+  const newest = (notes: CollectionEntry<'blog'>[]) => notes[0]?.data.pubDate.valueOf() ?? 0;
+  return new Map([...index.entries()].sort(([aTag, a], [bTag, b]) => newest(b) - newest(a) || aTag.localeCompare(bTag)));
 }

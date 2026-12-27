@@ -3,68 +3,52 @@ import path from "path";
 import matter from "gray-matter";
 
 /**
- * Build-time reader for the Astro blog's frontmatter.
+ * Build-time reader for the notes' frontmatter.
  *
- * The blog deploys separately to blogs.tbritt.xyz, but its markdown lives in
- * this repo — so the portfolio can list recent posts without a network call or
- * a feed fetch at runtime. This module is Node-only; import it from
- * `getStaticProps`, never from a component.
+ * The notes deploy separately to blogs.tbritt.xyz, but their markdown lives in
+ * this repo, so the portfolio can list recent notes without a network call.
+ * This module is Node-only: import it from `getStaticProps`, never from a
+ * component.
  */
 
-const BLOG_CONTENT_DIR = path.join(process.cwd(), "blog", "src", "content", "blog");
-const BLOG_URL = "https://blogs.tbritt.xyz";
+const CONTENT_DIR = path.join(process.cwd(), "blog", "src", "content", "blog");
+const NOTES_URL = "https://blogs.tbritt.xyz";
 
-export type BlogPost = {
-  code: string;
+export type Note = {
+  slug: string;
   title: string;
-  description: string;
-  location: string;
-  /** ISO date string — Date objects are not serialisable across getStaticProps. */
+  /** ISO date, YYYY-MM-DD. */
   date: string;
-  technologies: string[];
-  externalLink: string;
+  tags: string[];
+  /** Reading time in minutes at 220 words per minute, matching Notes. */
+  minutes: number;
+  href: string;
 };
 
-/** `2026-07-14` -> `JUL 2026`, matching the terse register of the other panels. */
-function formatMonth(date: Date): string {
-  return date
-    .toLocaleDateString("en-CA", { year: "numeric", month: "short", timeZone: "UTC" })
-    .toUpperCase();
-}
+export function getNotes(limit = 8): Note[] {
+  // The portfolio must still build if the notes are missing.
+  if (!fs.existsSync(CONTENT_DIR)) return [];
 
-export function getBlogPosts(limit = 8): BlogPost[] {
-  // The portfolio must still build if the blog directory is missing.
-  if (!fs.existsSync(BLOG_CONTENT_DIR)) return [];
-
-  const files = fs
-    .readdirSync(BLOG_CONTENT_DIR)
-    .filter((file) => /\.mdx?$/.test(file));
-
-  const posts = files.flatMap((file) => {
-    const raw = fs.readFileSync(path.join(BLOG_CONTENT_DIR, file), "utf8");
-    const { data } = matter(raw);
-
-    // Drafts are stripped from the blog build; keep them off here too.
-    if (data.draft) return [];
-    if (!data.title || !data.pubDate) return [];
-
-    const slug = file.replace(/\.mdx?$/, "");
-    const date = new Date(data.pubDate);
-
-    return [
-      {
-        code: slug.toUpperCase().replace(/-/g, "_"),
-        title: String(data.title),
-        description: String(data.description ?? "").trim(),
-        location: formatMonth(date),
-        date: date.toISOString(),
-        technologies: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        externalLink: `${BLOG_URL}/posts/${slug}/`,
-      },
-    ];
-  });
-
-  return posts
+  return fs
+    .readdirSync(CONTENT_DIR)
+    .filter((file) => /\.mdx?$/.test(file))
+    .flatMap((file) => {
+      const { data, content } = matter(fs.readFileSync(path.join(CONTENT_DIR, file), "utf8"));
+      // Drafts are stripped from the notes' build; keep them off here too.
+      if (data.draft || !data.title || !data.pubDate) return [];
+      const slug = file.replace(/\.mdx?$/, "");
+      const words = content.trim().split(/\s+/).filter(Boolean).length;
+      return [
+        {
+          slug,
+          title: String(data.title),
+          date: new Date(data.pubDate).toISOString().slice(0, 10),
+          tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+          minutes: Math.max(1, Math.round(words / 220)),
+          href: `${NOTES_URL}/posts/${slug}/`,
+        },
+      ];
+    })
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, limit);
 }

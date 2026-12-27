@@ -1,69 +1,62 @@
 /**
- * Shared design language for tbritt.xyz and blogs.tbritt.xyz.
+ * The kit as a Tailwind preset for tbritt.xyz and blogs.tbritt.xyz.
  *
- * Both Tailwind configs consume this as a preset, so the terminal palette,
- * type stack, and motion primitives only ever get defined once. Change a
- * colour here and both sites move together.
+ * Tailwind's palette, type scale, spacing scale and radii are replaced, not
+ * extended: a class such as `tw-text-gray-500` or `tw-rounded-lg` generates
+ * nothing on either site. Every value is a custom property from tokens.css, and
+ * the colour list is read from tokens.json, so a token added in tokens.mjs
+ * becomes a utility on the next `pnpm design:build`.
+ *
+ * Preflight is off, because kit.css provides the reset and the components.
+ * Tailwind supplies layout utilities only, under the `tw-` prefix. The prefix is
+ * required: kit classes such as `contents`, `ring` and `grid` share names with
+ * Tailwind utilities, and without it Tailwind would generate those utilities
+ * from markup and prose.
  */
+const tokens = require('./tokens.json');
+
+const v = (name) => `var(--${name})`;
+const colours = Object.fromEntries(tokens.colours.map((t) => [t.name, v(t.name)]));
 
 /** @type {Partial<import('tailwindcss').Config>} */
 module.exports = {
+  prefix: 'tw-',
+  corePlugins: { preflight: false },
   theme: {
-    extend: {
-      colors: {
-        terminal: {
-          // Page background and the flat panel fills layered on top of it.
-          bg: '#111111',
-          panel: '#161616',
-          raised: '#1c1c1c',
-          // Borders: `line` is the workhorse (Tailwind gray-700), `edge` is
-          // the brighter stroke used for the corner brackets.
-          line: '#374151',
-          edge: '#6b7280',
-          // Foreground ramp, brightest first.
-          text: '#e5e5e5',
-          muted: '#9ca3af',
-          dim: '#6b7280',
-          // The one accent on the whole site.
-          accent: '#6ABC96',
-          accentDim: '#3f7a60',
-        },
-      },
-      fontFamily: {
-        mono: [
-          'JetBrains Mono',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          'Liberation Mono',
-          'Courier New',
-          'monospace',
-        ],
-        // Long-form reading face. Only the blog uses this; the portfolio has
-        // no prose long enough to need it.
-        prose: [
-          'IBM Plex Serif',
-          'Iowan Old Style',
-          'Charter',
-          'Georgia',
-          'serif',
-        ],
-      },
-      animation: {
-        loading: 'loading 2s ease-in-out',
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'terminal-blink': 'blink 1s step-end infinite',
-      },
-      keyframes: {
-        loading: {
-          '0%': { width: '0%' },
-          '100%': { width: '100%' },
-        },
-        blink: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0' },
-        },
-      },
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      inherit: 'inherit',
+      ...colours,
+      // The three surfaces by name, and what the parts are drawn with.
+      well: v('well'),
+      ground: v('ground'),
+      sheet: v('sheet'),
+      live: v('live'),
+      'live-lit': v('live-lit'),
+      'live-hot': v('live-hot'),
+      fixed: v('fixed'),
+      'fixed-lit': v('fixed-lit'),
     },
+    fontFamily: { mono: [v('font')], sans: [v('font')] },
+    fontSize: Object.fromEntries(Object.keys(tokens.type.size).map((k) => [k, v(`text-${k}`)])),
+    fontWeight: Object.fromEntries(Object.entries(tokens.type.weight).map(([k]) => [k, v(`weight-${k}`)])),
+    lineHeight: Object.fromEntries(Object.keys(tokens.type.leading).map((k) => [k, v(`leading-${k}`)])),
+    letterSpacing: Object.fromEntries(Object.keys(tokens.type.tracking).map((k) => [k, v(`track-${k}`)])),
+    spacing: {
+      0: '0',
+      px: v('rule-w'),
+      ...Object.fromEntries(Object.keys(tokens.space).map((k) => [k, v(`space-${k}`)])),
+      gutter: v('gutter'),
+      target: v('target'),
+      bar: v('bar'),
+    },
+    borderRadius: { none: '0', DEFAULT: '0' },
+    borderWidth: { 0: '0', DEFAULT: v('rule-w'), mark: v('mark-w') },
+    boxShadow: { none: 'none' },
+    maxWidth: { none: 'none', full: '100%', measure: v('measure'), shell: v('shell') },
+    transitionDuration: Object.fromEntries(Object.keys(tokens.motion.duration).map((k) => [k, v(`dur-${k}`)])),
+    transitionTimingFunction: { out: v('ease-out'), 'in-out': v('ease-in-out') },
+    screens: { sm: '36rem', md: '48rem', lg: '64rem', xl: '80rem' },
   },
 };

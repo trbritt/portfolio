@@ -1,18 +1,25 @@
 ---
-import SiteHeader from '@/components/SiteHeader.astro';
-import SiteFooter from '@/components/SiteFooter.astro';
+/**
+ * Shared layout for every Notes page: head, bar, main, footer.
+ * Styles come from the kit in design/. site.css only handles layout.
+ */
+import '../../../design/tokens.css';
+import '../../../design/kit.css';
+import '@/styles/site.css';
+import Bar from '@/components/Bar.astro';
+import Colophon from '@/components/Colophon.astro';
 import { SITE } from '@/consts';
-import '@/styles/global.css';
+import mark from '../../../design/mark.json';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Absolute or site-relative image for social cards. */
+  /** Absolute or site-relative image for link previews. Defaults to /og.png. */
   image?: string;
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
-  /** Set on post pages so crawlers get `article` instead of `website`. */
+  /** Set on a note, so crawlers read `article` and not `website`. */
   ogType?: 'website' | 'article';
   publishedTime?: Date;
   modifiedTime?: Date;
@@ -22,93 +29,83 @@ const {
   title,
   description = SITE.description,
   image,
-  imageAlt = `${SITE.title} logo`,
-  imageWidth,
-  imageHeight,
+  imageAlt = `${SITE.author}, ${SITE.degree}. ${SITE.line.join('')}`,
+  imageWidth = 1200,
+  imageHeight = 630,
   ogType = 'website',
   publishedTime,
   modifiedTime,
 } = Astro.props;
 
-const pageTitle = title ? `${title} | trbritt` : SITE.title;
+const name = `${SITE.title} · ${SITE.author}`;
+const pageTitle = title ? `${title} · ${name}` : `${name}, ${SITE.degree}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const hasHeroImage = Boolean(image);
-const socialImage = new URL(image ?? '/social-icon.png', Astro.site);
-const socialImageWidth = imageWidth ?? 512;
-const socialImageHeight = imageHeight ?? 512;
-const twitterCard = hasHeroImage ? 'summary_large_image' : 'summary';
+const preview = new URL(image ?? '/og.png', Astro.site);
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': ogType === 'article' ? 'BlogPosting' : 'WebSite',
-  name: ogType === 'website' ? SITE.title : undefined,
+  name: ogType === 'website' ? name : undefined,
   headline: ogType === 'article' ? title : undefined,
   description,
   url: canonical.href,
-  image: socialImage.href,
-  author: {
-    '@type': 'Person',
-    name: SITE.author,
-    url: SITE.portfolio,
-  },
-  publisher: {
-    '@type': 'Person',
-    name: SITE.author,
-    url: SITE.portfolio,
-  },
+  image: preview.href,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.portfolio },
+  publisher: { '@type': 'Person', name: SITE.author, url: SITE.portfolio },
   datePublished: publishedTime?.toISOString(),
   dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
 };
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content={mark.ground} data-dark={mark.ground} data-paper={mark.paper} />
+    <!-- Apply a stored light theme before first paint to avoid a dark flash. -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'paper') {
+          document.documentElement.dataset.theme = 'paper';
+          const colour = document.querySelector('meta[name="theme-color"]');
+          colour.content = colour.dataset.paper;
+        }
+      } catch {
+        // Without storage the page stays dark.
+      }
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
-    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/obel-mono/ObelMono-VF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title={name} href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap"
-    />
-
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:site_name" content={name} />
     <meta property="og:locale" content="en_CA" />
-    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:title" content={title ?? name} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:secure_url" content={socialImage} />
-    <meta property="og:image:width" content={socialImageWidth} />
-    <meta property="og:image:height" content={socialImageHeight} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content={imageWidth} />
+    <meta property="og:image:height" content={imageHeight} />
     <meta property="og:image:alt" content={imageAlt} />
-    {
-      publishedTime && (
-        <meta property="article:published_time" content={publishedTime.toISOString()} />
-      )
-    }
-    {
-      modifiedTime && (
-        <meta property="article:modified_time" content={modifiedTime.toISOString()} />
-      )
-    }
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
     {ogType === 'article' && <meta property="article:author" content={SITE.author} />}
 
-    <meta name="twitter:card" content={twitterCard} />
-    <meta name="twitter:title" content={title ?? SITE.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? name} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image" content={preview} />
     <meta name="twitter:image:alt" content={imageAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
@@ -116,22 +113,23 @@ const structuredData = {
     <slot name="head" />
   </head>
 
-  <body class="min-h-screen">
-    <div class="p-4">
-      <!-- The bracketed frame from Portfolio.tsx, wrapping the whole page. -->
-      <div
-        class="corner-brackets relative flex min-h-[calc(100vh-2rem)] flex-col border border-terminal-line"
-      >
-        <div class="corner-bottom" aria-hidden="true"></div>
+  <body>
+    <a class="skip btn" href="#main">Skip to the text</a>
+    <Bar />
+    <main id="main">
+      <slot />
+    </main>
+    <Colophon />
 
-        <SiteHeader />
-
-        <main class="flex-grow px-4 py-10 md:px-8 md:py-14">
-          <slot />
-        </main>
-
-        <SiteFooter />
-      </div>
-    </div>
+    <script>
+      // Load design/light.js after first paint. It sets data-display on the root so CSS can use
+      // HDR colours where the display supports them, and draws the lattice if the page has one.
+      import('../../../design/light.js')
+        .then((kit) => kit.getLight())
+        .then((light) => {
+          const host = document.querySelector<HTMLElement>('[data-lattice]');
+          if (host) light.opening(host);
+        });
+    </script>
   </body>
 </html>

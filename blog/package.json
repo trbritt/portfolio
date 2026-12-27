@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node ../design/build.mjs && astro dev --force",
+    "build": "node ../design/build.mjs && astro build --force",
     "preview": "pnpm run build && wrangler dev",
     "check": "astro check",
     "deploy": "pnpm run build && wrangler deploy",
@@ -18,16 +18,17 @@
     "@astrojs/sitemap": "^3.4.0",
     "@shikijs/transformers": "^3.23.0",
     "astro": "^5.13.0",
-    "katex": "^0.16.22",
+    "katex": "^0.16.47",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-katex": "^7.0.1",
     "rehype-slug": "^6.0.0",
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/typography": "^0.5.16",
+    "@types/hast": "3.0.4",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",
+    "shiki": "3.23.0",
     "tailwindcss": "^3.4.17",
     "wrangler": "^4.114.0"
   },

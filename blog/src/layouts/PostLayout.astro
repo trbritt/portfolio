@@ -1,15 +1,16 @@
 ---
+/**
+ * A note page: metadata, title, the body at reading width, and the table of
+ * contents beside it.
+ */
+import 'katex/dist/katex.min.css';
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import TableOfContents from '@/components/TableOfContents.astro';
-import TagList from '@/components/TagList.astro';
-import { SITE, displayDate, isoDate, readingTime } from '@/consts';
-
-// Bundled locally rather than pulled from a CDN, so the fonts ship with the
-// site and formulas render offline and on first paint.
-import 'katex/dist/katex.min.css';
+import Contents from '@/components/Contents.astro';
+import NoteLedger from '@/components/NoteLedger.astro';
+import { isoDate, readingTime } from '@/consts';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -20,7 +21,7 @@ interface Props {
 
 const { post, headings, prev, next } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, draft, heroImage, heroAlt } = post.data;
-const minutes = readingTime(post.body);
+const others = [next, prev].filter((other) => other !== undefined);
 ---
 
 <BaseLayout
@@ -30,127 +31,115 @@ const minutes = readingTime(post.body);
   publishedTime={pubDate}
   modifiedTime={updatedDate}
   image={heroImage?.src}
-  imageAlt={heroAlt ?? `${title} — ${SITE.title}`}
+  imageAlt={heroAlt}
   imageWidth={heroImage?.width}
   imageHeight={heroImage?.height}
 >
-  <div class="mx-auto w-full max-w-6xl">
-    <!-- Breadcrumb prompt: terminal texture that doubles as back-navigation. -->
-    <a
-      href="/"
-      class="inline-flex items-baseline gap-2 text-xs text-terminal-dim no-underline transition-colors hover:text-terminal-accent"
-    >
-      <span class="text-terminal-accent" aria-hidden="true">&gt;</span>
-      cd ..
-    </a>
-
-    <div class="mt-8 gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_14rem]">
-      <div class="min-w-0">
-        <header class="border-b border-terminal-line pb-8">
-          <div
-            class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs uppercase tracking-wider text-terminal-dim"
-          >
-            <time datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
-            <span aria-hidden="true">·</span>
-            <span>{minutes} min read</span>
-            {draft && <span class="text-terminal-accent">· draft</span>}
+  <article class="article" aria-labelledby="h-note">
+    <div class="shell article-grid">
+      <header class="article-head">
+        <dl class="data article-meta">
+          <div class="datum">
+            <dt>Published</dt>
+            <dd><time datetime={isoDate(pubDate)}>{isoDate(pubDate)}</time></dd>
           </div>
-
-          <h1 class="mt-4 max-w-[24ch] text-2xl font-bold leading-tight md:text-4xl">
-            {title}
-          </h1>
-
-          <p class="mt-5 max-w-[58ch] font-prose text-lg leading-relaxed text-terminal-muted">
-            {description}
-          </p>
-
-          {tags.length > 0 && <TagList tags={tags} linked class="mt-6" />}
-
           {
             updatedDate && (
-              <p class="mt-6 text-xs text-terminal-dim">
-                Updated <time datetime={isoDate(updatedDate)}>{displayDate(updatedDate)}</time>
-              </p>
+              <div class="datum">
+                <dt>Revised</dt>
+                <dd>
+                  <time datetime={isoDate(updatedDate)}>{isoDate(updatedDate)}</time>
+                </dd>
+              </div>
             )
           }
-        </header>
-
-        {
-          heroImage && (
-            <figure class="mt-10 border border-terminal-line">
-              <Image src={heroImage} alt={heroAlt ?? ''} widths={[480, 800, 1200]} class="w-full" />
-            </figure>
-          )
-        }
-
-        <article class="prose prose-terminal mt-12 max-w-none font-prose">
-          <slot />
-        </article>
-
-        <nav
-          aria-label="Adjacent posts"
-          class="mt-20 grid gap-4 border-t border-terminal-line pt-8 sm:grid-cols-2"
-        >
+          <div class="datum">
+            <dt>Reading</dt>
+            <dd>{readingTime(post.body)} min</dd>
+          </div>
           {
-            prev ? (
-              <a
-                href={`/posts/${prev.id}/`}
-                class="group border border-terminal-line p-4 no-underline transition-colors hover:border-terminal-accent"
-              >
-                <span class="text-xs text-terminal-dim">&larr; Previous</span>
-                <span class="mt-2 block text-sm leading-snug transition-colors group-hover:text-terminal-accent">
-                  {prev.data.title}
-                </span>
-              </a>
-            ) : (
-              <div class="hidden sm:block" />
+            tags.length > 0 && (
+              <div class="datum">
+                <dt>Filed under</dt>
+                <dd>
+                  <span class="tags">
+                    {tags.map((tag) => (
+                      <a class="link link-block" href={`/tags/${tag}/`}>
+                        {tag}
+                      </a>
+                    ))}
+                  </span>
+                </dd>
+              </div>
             )
           }
           {
-            next && (
-              <a
-                href={`/posts/${next.id}/`}
-                class="group border border-terminal-line p-4 text-right no-underline transition-colors hover:border-terminal-accent sm:col-start-2"
-              >
-                <span class="text-xs text-terminal-dim">Next &rarr;</span>
-                <span class="mt-2 block text-sm leading-snug transition-colors group-hover:text-terminal-accent">
-                  {next.data.title}
-                </span>
-              </a>
+            draft && (
+              <div class="datum">
+                <dt>Status</dt>
+                <dd>Draft</dd>
+              </div>
             )
           }
-        </nav>
+        </dl>
+        <h1 class="headline" id="h-note">{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+
+      {
+        heroImage && (
+          <figure class="well figure">
+            <Image src={heroImage} alt={heroAlt ?? ''} widths={[480, 800, 1200]} />
+          </figure>
+        )
+      }
+
+      <div class="reading">
+        <slot />
       </div>
 
-      <!-- Reading rail. Hidden below lg, where it would just push the article
-           down; the article stays perfectly usable without it. -->
-      <aside class="hidden lg:block">
-        <div class="sticky top-8">
-          <TableOfContents headings={headings} />
-        </div>
+      <aside class="article-rail">
+        <Contents headings={headings} />
       </aside>
     </div>
-  </div>
+  </article>
+
+  {
+    others.length > 0 && (
+      <section class="sec" aria-labelledby="h-more">
+        <div class="shell">
+          <header class="sec-head">
+            <h2 class="sec-title" id="h-more">
+              More notes
+            </h2>
+            <p class="sec-meta">
+              <a class="link link-block" href="/">
+                All notes
+              </a>
+            </p>
+          </header>
+          <NoteLedger posts={others} />
+        </div>
+      </section>
+    )
+  }
 
   <script>
-    // Copy buttons are emitted by the Shiki transformer; wiring them here keeps
-    // the markdown pipeline free of client JS.
+    // Copy buttons are rendered by src/lib/shiki-code.ts. This wires them up.
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
       button.addEventListener('click', async () => {
-        const code = button.closest('.code-block')?.querySelector('code');
+        const code = button.closest('.code')?.querySelector('code');
         if (!code) return;
-
         try {
           await navigator.clipboard.writeText(code.textContent ?? '');
-          button.textContent = 'copied';
+          button.textContent = 'Copied';
           button.dataset.copied = '';
         } catch {
-          // Clipboard is unavailable over plain HTTP and in some browsers.
-          button.textContent = 'select + copy';
+          // The clipboard is unavailable over plain HTTP or without permission. The code can still be selected.
+          button.textContent = 'Select it instead';
         }
-
         setTimeout(() => {
-          button.textContent = 'copy';
+          button.textContent = 'Copy';
           delete button.dataset.copied;
         }, 1800);
       });
